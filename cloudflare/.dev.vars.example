@@ -1,0 +1,7 @@
+# 复制为 .dev.vars 后即可本地开发（test.sh 会自动生成一份随机的）
+# 这三项都是机密：SECRET_PATH 与 API_TOKEN 合成双因子，泄漏等于把通道交出去
+SECRET_PATH=/p/请替换为32位随机hex
+API_TOKEN=请替换为32字节随机串
+TTL_DAYS=7
+# 本地内存模式（不连 D1）。想验证 D1 持久化就把这一行删掉
+FORCE_MEMORY=1

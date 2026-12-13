@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env.production
+cloud-config.txt
+*.log
+
+wrangler.tmp.jsonc
+tmp-config.txt
+临时预览.txt

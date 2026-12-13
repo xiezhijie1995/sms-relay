@@ -1,0 +1,6 @@
+{
+  "secret_path": "/sms/p/请替换为32位随机hex",
+  "api_token": "请替换为32字节随机串",
+  "ttl_days": 7,
+  "_note": "复制为 config.json 后填入真实值；或用 python gen_config.py 自动生成。本文件含令牌，禁止提交到仓库或写进公开页面。"
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 占位图标：蓝底信封。想换成自己的品牌图，替换本文件即可（矢量，任意分辨率不失真）。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#1E6BD6"
+        android:pathData="M26,4 L82,4 A22,22 0 0 1 104,26 L104,82 A22,22 0 0 1 82,104 L26,104 A22,22 0 0 1 4,82 L4,26 A22,22 0 0 1 26,4 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,36 L84,36 A4,4 0 0 1 88,40 L88,72 A4,4 0 0 1 84,76 L24,76 A4,4 0 0 1 20,72 L20,40 A4,4 0 0 1 24,36 Z" />
+
+    <path
+        android:strokeColor="#1E6BD6"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M22,41 L54,61 L86,41" />
+</vector>

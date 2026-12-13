@@ -1,0 +1,42 @@
+# ---- 机密与本地状态 ----
+.dev.vars
+.env.production
+.env
+cloud-config.txt
+tmp-config.txt
+wrangler.tmp.jsonc
+临时预览.txt
+已部署.txt
+config.json
+sms.db
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# ---- 签名与产物 ----
+keystore.jks
+*.jks
+*.keystore
+sms-relay.apk
+*.apk
+*.idsig
+build/
+dist/
+output/
+
+# ---- 依赖与缓存 ----
+node_modules/
+.wrangler/
+__pycache__/
+*.pyc
+
+# ---- 日志与编辑器 ----
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ---- 备份 ----
+*.bak
+*.bak_*

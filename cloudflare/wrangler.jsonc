@@ -1,0 +1,22 @@
+{
+  "name": "sms-relay-cloud",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-07-10",
+  "observability": {
+    "enabled": false
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "smsrelay-db",
+      // 由 deploy.sh 在 `wrangler d1 create` 后自动写入真实 UUID；
+      // 手动部署时请到 Cloudflare Dashboard 复制数据库 ID 填在这里。
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "0 3 * * *"
+    ]
+  }
+}

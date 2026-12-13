@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>密信中转</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F5F6F8;--card:#fff;--line:#e8ebf0;--line2:#f1f3f6;
+  --tx:#1b2330;--tx2:#5d6878;--tx3:#8b95a5;--tx4:#9aa4b2;
+  --acc:#2563eb;--accSoft:#e8f2ff;--accText:#1d5fd0;
+  --chip:#f1f3f6;--chipTx:#5d6878;
+  --input:#fff;--inputLine:#d9dee7;
+  --msgBg:#fafbfe;--acctBg:#fcfdff;--statBg:#f7f9fc;
+  --logBg:#1d2430;--logTx:#c8d3e0;
+  --okBg:#eaf7ef;--okLine:#bfe6ce;--okTx:#146c3a;
+  --warnBg:#fff7e8;--warnLine:#f5d9a3;--warnTx:#8a5a12;
+  --errBg:#fdeeee;--errLine:#f3c4c4;--errTx:#a32626;
+  --navBg:#fff;--toastBg:#1d2430;--toastTx:#fff;
+}
+html.dark{
+  --bg:#11151b;--card:#1a1f27;--line:#2a323d;--line2:#242b35;
+  --tx:#e7edf5;--tx2:#a9b5c6;--tx3:#7e8a9b;--tx4:#6f7a8a;
+  --acc:#4b8dff;--accSoft:#1b2a44;--accText:#84b2ff;
+  --chip:#242b35;--chipTx:#a9b5c6;
+  --input:#151a21;--inputLine:#333c48;
+  --msgBg:#1b2430;--acctBg:#1d232c;--statBg:#20262f;
+  --logBg:#0c1016;--logTx:#b9c6d6;
+  --okBg:#15301f;--okLine:#265f3d;--okTx:#7fd79f;
+  --warnBg:#33280f;--warnLine:#5c4718;--warnTx:#f0c675;
+  --errBg:#341a1a;--errLine:#5e2a2a;--errTx:#f19999;
+  --navBg:#161b22;--toastBg:#2b3542;--toastTx:#f2f6fc;
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+header{background:var(--card);padding:13px 16px 11px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.htop{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.3px}
+.ver{font-size:11px;color:var(--tx3)}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--accSoft);color:var(--accText);margin-left:6px}
+.badge.off{background:var(--chip);color:var(--tx3)}
+/* 底部导航：固定在最下方，可横向滑动，选中项自动滚进视野 */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--navBg);border-top:1px solid var(--line);z-index:30;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bottomnav::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:7px 13px;border-radius:16px;background:var(--chip);color:var(--chipTx);font-size:12.5px;white-space:nowrap;border:none}
+.tab.on{background:var(--acc);color:#fff}
+main{padding:12px}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;font-weight:600;color:var(--tx)}
+.card h3{font-size:13px;margin:14px 0 8px;font-weight:600;color:var(--tx2)}
+.hint{font-size:12px;color:var(--tx3);line-height:1.6;margin:6px 0}
+.warn{background:var(--warnBg);border:1px solid var(--warnLine);color:var(--warnTx);border-radius:8px;padding:9px 11px;font-size:12px;margin:8px 0}
+.ok{background:var(--okBg);border:1px solid var(--okLine);color:var(--okTx);border-radius:8px;padding:9px 11px;font-size:12px;margin:8px 0}
+.err{background:var(--errBg);border:1px solid var(--errLine);color:var(--errTx);border-radius:8px;padding:9px 11px;font-size:12px;margin:8px 0}
+label{display:block;font-size:12px;color:var(--tx2);margin:10px 0 4px}
+input,textarea,select{width:100%;border:1px solid var(--inputLine);border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit;background:var(--input);color:var(--tx);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical;min-height:70px;font-size:12px;line-height:1.5}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;word-break:break-all}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.row .fix{flex:0 0 auto}
+button{border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-family:inherit;background:var(--acc);color:#fff;cursor:pointer}
+button:active{opacity:.8}
+button.ghost{background:var(--chip);color:var(--tx2)}
+button.soft{background:var(--accSoft);color:var(--accText)}
+button.danger{background:var(--errBg);color:var(--errTx)}
+button.sm{padding:6px 10px;font-size:12px}
+button:disabled{opacity:.5}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stat{display:flex;gap:8px}
+.stat div{flex:1;background:var(--statBg);border-radius:9px;padding:9px 6px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--acc);font-weight:600}
+.stat span{font-size:11px;color:var(--tx3)}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line2);font-size:13px;gap:10px}
+.kv:last-child{border:none}
+.kv span:first-child{color:var(--tx3)}
+.kv span:last-child{text-align:right;word-break:break-all}
+.pill{font-size:11px;padding:2px 7px;border-radius:12px;background:var(--okBg);color:var(--okTx)}
+.pill.bad{background:var(--errBg);color:var(--errTx)}
+.acct{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--acctBg)}
+.acct .t{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.acct .d{font-size:11px;color:var(--tx3);margin-top:3px;word-break:break-all}
+.msg{border-left:3px solid var(--acc);background:var(--msgBg);border-radius:0 8px 8px 0;padding:9px 11px;margin-bottom:8px}
+.msg .f{font-size:12px;color:var(--accText);font-weight:600}
+.msg .b{font-size:14px;margin:5px 0;word-break:break-word;white-space:pre-wrap}
+.msg .m{font-size:11px;color:var(--tx3)}
+pre.log{background:var(--logBg);color:var(--logTx);border-radius:9px;padding:10px;font-size:11px;line-height:1.5;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,Consolas,monospace}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--toastBg);color:var(--toastTx);padding:9px 16px;border-radius:20px;font-size:13px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86%;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#toast.show{opacity:1}
+#askBox{position:fixed;inset:0;background:rgba(12,16,22,.5);z-index:120;display:none;align-items:center;justify-content:center;padding:24px}
+#askBox.show{display:flex}
+.askCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:100%;max-width:330px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.askMsg{font-size:14px;line-height:1.65;color:var(--tx);margin-bottom:16px;word-break:break-word}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line2);gap:12px}
+.sw:last-child{border:none}
+.sw i{font-style:normal;font-size:13px;color:var(--tx2)}
+input[type=checkbox]{width:auto;transform:scale(1.25);margin-right:4px}
+.empty{text-align:center;color:var(--tx4);padding:26px 10px;font-size:13px}
+.fp{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--accText);letter-spacing:.5px}
+/* 下拉刷新 */
+.pull{height:0;overflow:hidden;text-align:center;color:var(--tx3);font-size:12px}
+.pull span{display:inline-block;padding:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="htop"><h1>密信中转 <span id="roleBadge"></span></h1><span class="ver">v1.9.0</span></div>
+</header>
+<main>
+
+<div class="page on" id="p-status">
+  <div class="card">
+    <h2>运行状态</h2>
+    <div class="stat">
+      <div><b id="s-inbox">0</b><span>已收短信</span></div>
+      <div><b id="s-queue">0</b><span>待发队列</span></div>
+      <div><b id="s-kwq">0</b><span>关键词待发</span></div>
+      <div><b id="s-senders">0</b><span>发件账户</span></div>
+      <div><b id="s-receivers">0</b><span>收件账户</span></div>
+    </div>
+    <div class="hint" id="kwStatusLine" style="margin-top:10px"></div>
+    <div id="permBox" style="margin-top:12px"></div>
+    <div class="btns">
+      <button class="soft sm" onclick="doPoll()">立即收件</button>
+      <button class="soft sm" onclick="doFlush()">立即补发</button>
+      <button class="ghost sm" onclick="refresh()">刷新</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>运行日志</h2>
+    <pre class="log" id="logs">暂无日志</pre>
+    <div class="btns"><button class="ghost sm" onclick="copyLogs()">复制日志</button></div>
+  </div>
+  <div class="card">
+    <h2>使用顺序</h2>
+    <div class="hint">1. 两台手机都进「口令」页，填<b>同一个口令</b>（至少 6 位）<br>2. 两边比对「口令指纹」，一致才能互解<br>3. 两端都配好邮箱账户（发件池 / 收件池）<br>4. 转发端「设置」里填接收邮箱地址<br>5. 用「实验室」发一条测试，接收端点「立即收件」验证</div>
+    <div class="warn">短信权限与后台保活必须授权，否则会漏短信。转发机长期插电注意电池鼓包。</div>
+  </div>
+</div>
+
+<div class="page" id="p-keys">
+  <div class="card">
+    <h2>共享口令</h2>
+    <div class="hint">不用生成密钥对、不用公钥私钥：两台手机在这里填<b>同一个口令</b>，转发端用它加密，接收端用它解密。口令只存在本机 App 私有目录，不会上传任何第三方服务。</div>
+    <label>口令（至少 6 位，两端必须完全一样）</label>
+    <input id="relayPass" type="password" placeholder="例如：K2SMS-2026-abcd">
+    <div id="passBox" class="hint"></div>
+    <div class="btns">
+      <button class="sm" onclick="savePass(this)">保存口令</button>
+      <button class="ghost sm" onclick="togglePass()">显示 / 隐藏</button>
+    </div>
+    <div class="warn">改口令后旧密文就解不开了，两端要一起改；改完建议各点一次下面的「口令自检」。</div>
+  </div>
+  <div class="card">
+    <h2>口令自检</h2>
+    <div class="hint">不联网、不发信：用当前口令加密一段文字再当场解开，验证本机加解密链路，并生成可复制的 SF1 密文。两端指纹一致就说明口令填对了。</div>
+    <label>测试明文</label>
+    <input id="passTestText" value="口令自检 123456">
+    <div class="btns"><button class="sm" onclick="pwdTest(this)">加密并解密自检</button></div>
+    <div id="passTestOut"></div>
+  </div>
+  <div class="card">
+    <h2>一键导出 / 导入配置</h2>
+    <div class="hint">点「一键导出」会把<strong>收发邮箱账户（含授权码）、收件地址、云端地址与令牌、共享口令、在线/定位、全部设置</strong>打包成一段文本，并自动复制到剪贴板，直接粘贴到另一台手机导入即可两端一致。<br><b>导出内容含口令和授权码，属敏感信息</b>，请通过安全渠道传递，别发到群聊。</div>
+    <div class="btns"><button class="sm" onclick="exportCfg(this)">一键导出并复制</button><button class="ghost sm" onclick="copyCfg(this)">复制文本</button><button class="ghost sm" onclick="importCfg(this)">导入配置</button></div>
+    <textarea class="mono" id="cfgText" placeholder="点「一键导出」后配置会显示在这里并自动复制；导入时把内容粘贴到这里再点导入" style="min-height:120px"></textarea>
+  </div>
+</div>
+
+<div class="page" id="p-send">
+  <div class="card">
+    <h2>收件地址</h2>
+    <div class="hint">加密邮件发往哪个邮箱。填接收端邮箱，多个用逗号隔开。</div>
+    <input id="targets" placeholder="例如 yourname@example.com, another@example.com">
+    <div class="btns"><button class="sm" onclick="saveTargets(this)">保存</button></div>
+  </div>
+  <div class="card">
+    <h2>快速测试（不保存）</h2>
+    <div class="hint">直接输邮箱 + 授权码试一下能不能登录 SMTP，成功后再决定是否保存为账户。</div>
+    <label>服务商</label>
+    <select id="qs-preset" onchange="applyPreset('qs')"></select>
+    <label>邮箱地址</label><input id="qs-email" placeholder="yourname@example.com" autocomplete="off">
+    <label>授权码 / 应用专用密码</label><input id="qs-auth" type="password" placeholder="不是登录密码" autocomplete="off">
+    <div class="row" style="margin-top:8px"><input id="qs-host" placeholder="SMTP 服务器"><input id="qs-port" value="465" inputmode="numeric" style="max-width:90px"></div>
+    <div class="btns"><button class="soft sm" onclick="quickTest('smtp',this)">测试发信登录</button><button class="sm" onclick="quickSave('senders',this)">保存为发件账户</button></div>
+  </div>
+  <div class="card">
+    <h2>发件账户池 <span class="hint" style="display:inline">（全部并发发信）</span></h2>
+    <div class="hint" style="margin-top:0">发信时默认把这里<b>所有启用的账户</b>同时用一遍，谁先到算谁，其余只做冗余；想改回「按顺序故障切换」可在设置页关掉群发。</div>
+    <div id="senderList"></div>
+    <h3>手动添加</h3>
+    <label>备注名</label><input id="sa-label" placeholder="例如 QQ 主号">
+    <label>邮箱 / 授权码</label>
+    <div class="row"><input id="sa-email" placeholder="yourname@example.com"><input id="sa-auth" type="password" placeholder="授权码"></div>
+    <label>服务商</label>
+    <select id="sa-preset" onchange="applyPreset('sa')"></select>
+    <div class="row" style="margin-top:8px"><input id="sa-host" placeholder="SMTP 服务器"><input id="sa-port" value="465" style="max-width:90px" inputmode="numeric"></div>
+    <div class="btns"><button class="sm" onclick="addAcct('senders',this)">添加账户</button></div>
+  </div>
+</div>
+
+<div class="page" id="p-recv">
+  <div class="card">
+    <h2>快速测试（不保存）</h2>
+    <div class="hint">测试 IMAP 登录与读取收件箱。163/126 需要网页端先开启 IMAP 服务。</div>
+    <label>服务商</label>
+    <select id="qr-preset" onchange="applyPreset('qr')"></select>
+    <label>邮箱地址</label><input id="qr-email" placeholder="yourname@example.com" autocomplete="off">
+    <label>授权码 / 应用专用密码</label><input id="qr-auth" type="password" autocomplete="off">
+    <div class="row" style="margin-top:8px"><input id="qr-host" placeholder="IMAP 服务器"><input id="qr-port" value="993" inputmode="numeric" style="max-width:90px"></div>
+    <div class="btns"><button class="soft sm" onclick="quickTest('imap',this)">测试收信登录</button><button class="sm" onclick="quickSave('receivers',this)">保存为收件账户</button></div>
+  </div>
+  <div class="card">
+    <h2>收件账户池 <span class="hint" style="display:inline">（全部轮询）</span></h2>
+    <div id="receiverList"></div>
+    <h3>手动添加</h3>
+    <label>备注名</label><input id="ra-label" placeholder="例如 163 备用">
+    <label>邮箱 / 授权码</label>
+    <div class="row"><input id="ra-email" placeholder="yourname@example.com"><input id="ra-auth" type="password" placeholder="授权码"></div>
+    <label>服务商</label>
+    <select id="ra-preset" onchange="applyPreset('ra')"></select>
+    <div class="row" style="margin-top:8px"><input id="ra-host" placeholder="IMAP 服务器"><input id="ra-port" value="993" style="max-width:90px" inputmode="numeric"></div>
+    <div class="btns"><button class="sm" onclick="addAcct('receivers',this)">添加账户</button></div>
+  </div>
+  <div class="card">
+    <h2>说明</h2>
+    <div class="hint">只处理未读邮件里带 SF1 信封的，成功解密后才标记已读，不会动你其他的未读邮件。轮询间隔在「设置」里改。</div>
+  </div>
+</div>
+
+<div class="page" id="p-devices">
+  <div class="card">
+    <h2>本机</h2>
+    <div id="myDevice"></div>
+    <div class="sw"><i>加入在线共享（互相可见在线/离线）</i><input type="checkbox" id="dv-on" onchange="presenceSave(this)"></div>
+    <div class="sw"><i>共享我的位置（只读系统缓存，不主动开 GPS）</i><input type="checkbox" id="dv-loc" onchange="presenceSave(this)"></div>
+    <div class="hint">开启后本机会按约 60 秒一次的间隔向云端签到。签到是一次很轻的网络请求；<b>本 App 永不后台持续定位</b>，位置只在你用地图等 App 定位过之后读取系统缓存，几乎不耗电。关闭后其他设备约几分钟内显示你离线。</div>
+    <div class="btns"><button class="soft sm" onclick="presenceHeartbeat(this)">立即签到</button><button class="ghost sm" onclick="presenceLoc(this)">查看缓存定位</button></div>
+  </div>
+  <div class="card">
+    <h2>设备列表 <span class="hint" style="display:inline" id="dvCount"></span></h2>
+    <div class="hint" style="margin-top:0">所有装了本 App、填了同一组云端地址并开启在线共享的设备都会出现在这里。绿色=在线（3 分钟内有签到），灰色=离线。<b>位置会自动把经纬度反查成看得懂的地名</b>（省/市/县），默认免费、无需配置；想更精确显示到乡镇街道，可在「设置」填高德 Key（可选）。地名只在你点开此页时查询并缓存，不额外耗电。</div>
+    <div class="btns" style="margin:0 0 10px"><button class="sm" onclick="loadPeers()">刷新设备</button></div>
+    <div id="peerList"><div class="empty">点「刷新设备」加载</div></div>
+  </div>
+  <div class="card">
+    <h2>前提</h2>
+    <div class="hint">设备列表依赖云端通道：请先在「云端」页填好地址和令牌并启用，且每台手机用<b>同一组</b>地址和令牌。位置共享还需系统授予定位权限（点「设置 → 权限与保活 → 重新申请权限」）。</div>
+  </div>
+</div>
+
+<div class="page" id="p-inbox">
+  <div class="pull" id="pullTip"><span>下拉刷新</span></div>
+  <div class="card">
+    <h2>已解密短信 <span class="hint" style="display:inline" id="inboxCount"></span></h2>
+    <div class="hint" style="margin-top:0">在页面顶部往下拉可刷新（同时会立即收一次件）。</div>
+    <div class="btns" style="margin:0 0 10px"><button class="soft sm" onclick="doPoll()">立即收件</button><button class="ghost sm" onclick="loadInbox()">刷新列表</button><button class="danger sm" onclick="clearInbox()">清空</button></div>
+    <div id="inboxList"></div>
+  </div>
+</div>
+
+<div class="page" id="p-lab">
+  <div class="card">
+    <h2>端到端发信测试</h2>
+    <div class="hint">用本机共享口令加密一段文字，走真实 SMTP 发出去。接收端「立即收件」后应能看到。两端口令一致时可自发自收。</div>
+    <textarea id="lab-send" placeholder="输入测试内容，例如：这是一条测试短信 123456" style="min-height:60px"></textarea>
+    <div class="btns"><button class="sm" onclick="sendTest(this)">加密并发送</button><button class="soft sm" onclick="mailProbe(this)">只走邮件通道测试</button></div>
+    <div class="hint"><b>「只走邮件通道测试」</b>绕过云端，强制用发件邮箱池里<b>每一个启用账户各发一封</b>密文邮件（并发），任何一步失败都会显示具体原因。账户页的「测试登录」只验证账号密码（AUTH LOGIN），不会验证 MAIL FROM / RCPT TO / DATA，所以登录成功不等于能发信。</div>
+    <div id="lab-mail-out"></div>
+  </div>
+  <div class="card">
+    <h2>手动加密（用本机共享口令）</h2>
+    <div class="hint">不联网、不发信：用本机共享口令把明文加密成密文，复制走自己发；接收端把密文粘进下面「本地解密」即可读出。</div>
+    <label>明文</label>
+    <textarea id="mp-plain" placeholder="要加密的内容，例如：验证码 8842，5 分钟内有效" style="min-height:60px"></textarea>
+    <div class="btns"><button class="sm" onclick="manualEncrypt(this)">加密</button></div>
+    <div id="mp-fp" class="hint" style="margin-top:8px"></div>
+    <label>密文 · 信封 JSON（存文本、贴到下面「本地解密」）</label>
+    <textarea class="mono" id="mp-env" style="min-height:72px"></textarea>
+    <div class="btns"><button class="ghost sm" onclick="copyEl('mp-env')">复制信封</button></div>
+    <label>密文 · SF1 邮件正文（可直接粘进邮件、微信、记事本）</label>
+    <textarea class="mono" id="mp-sf1" style="min-height:96px"></textarea>
+    <div class="btns"><button class="ghost sm" onclick="copyEl('mp-sf1')">复制 SF1</button></div>
+  </div>
+  <div class="card">
+    <h2>本地解密</h2>
+    <div class="hint">粘贴 SF1 信封，用本机共享口令解开。两端口令不一致会明确报错，方便核对。</div>
+    <textarea class="mono" id="lab-dec" placeholder='粘贴 {"v":2,...} 或 SF1: 开头的正文'></textarea>
+    <div class="btns"><button class="ghost sm" onclick="localDecrypt(this)">解密</button></div>
+    <div id="lab-out" class="mono" style="margin-top:8px;word-break:break-all"></div>
+  </div>
+  <div class="card">
+    <h2>读取本机短信（需系统授权）</h2>
+    <div class="hint">验证「读取短信」权限是否生效，也可把最近几条短信加密补发。Android 会在弹窗里明确要求授权，拒绝则读不到。</div>
+    <div class="row"><input id="sms-limit" value="5" inputmode="numeric" style="max-width:90px"><button class="soft sm" onclick="readSms(this)">读取最近 N 条</button></div>
+    <div id="sms-list" style="margin-top:10px"></div>
+    <div class="btns"><button class="sm" onclick="replaySms(this)">加密并补发这些短信</button><button class="ghost sm" onclick="askPerms()">重新申请权限</button></div>
+  </div>
+</div>
+
+<div class="page" id="p-cloud">
+  <div class="card">
+    <h2>云端通道</h2>
+    <div class="hint">秒级主链路：转发端把密文 POST 到云端，接收端按游标增量拉取。服务端只存密文、不持密钥、不解密。本机云端与 Cloudflare Worker 都用这一页配置，<b>两台手机必须填同一组地址和令牌、都勾「启用云端通道」</b>。</div>
+    <div class="sw"><i>启用云端通道</i><input type="checkbox" id="cl-enabled"></div>
+    <div class="sw"><i>同时发一封邮件做备份</i><input type="checkbox" id="cl-backup"></div>
+    <div class="warn"><b>要邮件和云端同时发，必须勾上面这个备份开关。</b>不勾的话，只要云端成功就<b>一封邮件都不发</b>；此时在官方邮箱客户端里是找不到密信邮件的。另外邮件正文是 SF1 密文，明文只在本 App 收件箱里解密显示。</div>
+    <label>云端地址（含随机路径）</label><input id="cl-url" placeholder="https://你的域名/随机路径" autocomplete="off">
+    <label>令牌 API_TOKEN</label><input id="cl-token" type="password" placeholder="部署时生成的令牌" autocomplete="off">
+    <label>云端轮询间隔（秒，最低 3）</label><input id="cl-poll" value="5" inputmode="numeric">
+    <div class="btns"><button class="sm" onclick="cloudSave(this)">保存配置</button><button class="soft sm" onclick="cloudTest(this)">测试连接</button></div>
+    <div id="cl-state" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2>游标与清理</h2>
+    <div class="hint">游标记录本机已拉到哪条。重置后会重新拉取云端留存期内（默认 7 天）的全部密文，本机按消息 ID 去重，不会重复显示。云端每天凌晨自动清理过期密文。</div>
+    <div class="btns"><button class="ghost sm" onclick="cloudReset(this)">重置游标</button><button class="soft sm" onclick="cloudRetryDead(this)">重试存档密文</button><button class="danger sm" onclick="cloudPurge(this)">清空云端密文</button><button class="soft sm" onclick="doPoll()">立即收件</button></div>
+  </div>
+  <div class="card">
+    <h2>地址从哪里来</h2>
+    <div class="hint">外链站点提供两套服务端源码：本机云端（推荐，国内可达）和 Cloudflare Worker（备选）。部署后会给出「云端地址 + 令牌」。<br>未启用云端时 App 走纯邮件通道；云端失败会自动回退邮件。<b>填好配置后务必点「保存配置」，再点「测试连接」确认。</b></div>
+    <div class="warn">地址和令牌等同于访问凭证，只在你自己的两台设备之间传递，不要发群聊或截图外传。若在手机浏览器里打开地址被拦截页挡住，属正常现象，请在 App 内点「测试连接」。</div>
+  </div>
+</div>
+
+<div class="page" id="p-diag">
+  <div class="card">
+    <h2>一键自检</h2>
+    <div class="hint">自动检查收发两端最容易配错的开关。排查「收不到」时先看这里；点「复制诊断」可把脱敏后的状态发给维护者，不含授权码、令牌和完整地址。</div>
+    <div class="btns"><button class="sm" onclick="refresh()">重新检查</button><button class="soft sm" onclick="copyDiag()">复制诊断</button></div>
+    <div id="diagIssues"></div>
+  </div>
+  <div class="card">
+    <h2>配置状态</h2>
+    <div id="diagState"></div>
+  </div>
+  <div class="card">
+    <h2>最近运行日志</h2>
+    <pre class="log" id="diagLogs">暂无日志</pre>
+  </div>
+</div>
+
+<div class="page" id="p-settings">
+  <div class="card">
+    <h2>角色</h2>
+    <div class="sw"><i>转发端（读短信并加密发送）</i><input type="checkbox" id="set-sender"></div>
+    <div class="sw"><i>接收端（收邮件并解密显示）</i><input type="checkbox" id="set-receiver"></div>
+    <div class="hint">新装机默认只勾<b>转发端</b>。要做收信/解密的那一端，请手动把「接收端」勾上，否则它不会去拉任何消息。同一台手机可以同时勾两个，自发自收测试很方便。</div>
+  </div>
+  <div class="card">
+    <h2>本机名称</h2>
+    <label>设备名称（转发来源标注）</label><input id="set-devname" placeholder="留空自动用手机型号">
+    <div class="hint" id="devnameEff"></div>
+    <div class="hint">多台手机转发密信时，接收端会显示每条是<b>哪台手机</b>发来的。给每台手机起个好记的名字（如「客厅旧机」「备用机A」）；留空则自动用手机型号。这个名字会随密文一起加密，只有持有密钥的接收端能看到。</div>
+    <label>高德地图 Key（可选，让地名更精确）</label><input id="set-amapkey" placeholder="留空也能显示地名（省/市/县）">
+    <div class="hint">「设备」页<b>默认就能把经纬度显示成地名</b>（省/市/县，免费无需配置）。想更精确到乡镇/街道，可填一个高德开放平台的 <b>Web服务 Key</b>（免费，console.amap.com 申请，服务平台选「Web服务」）。<b>留空完全可用</b>。位置默认不外发，只在你点开设备页时查询一次并缓存。</div>
+    <div class="btns"><button class="sm" onclick="saveSettings(this)">保存设置</button></div>
+  </div>
+  <div class="card">
+    <h2>传输</h2>
+    <label>收件地址（多个用逗号隔开）</label><input id="set-targets" placeholder="接收端邮箱">
+    <div class="warn"><b>这里是转发端 SMTP 要发往的目标地址</b>，和「收件邮箱」页里的账户池不是一回事：账户池是接收端用来 IMAP 拉信的。此栏留空，邮件一封都发不出去（会提示「还没填目标邮箱」）。</div>
+    <label>邮件主题前缀</label><input id="set-tag" placeholder="SF1-">
+    <div class="hint">改成不带敏感词的普通词更隐蔽，但接收端识别仍靠正文里的 SF1 标记，改前缀不影响解密。</div>
+    <label>轮询间隔（秒，最低 15）</label><input id="set-poll" value="60" inputmode="numeric">
+    <div class="sw"><i>解密成功后把邮件标记为已读</i><input type="checkbox" id="set-seen"></div>
+    <div class="sw"><i>收到新短信时弹通知</i><input type="checkbox" id="set-notify"></div>
+    <div class="sw"><i>发信时用全部已启用发件箱并发群发</i><input type="checkbox" id="set-fanout"></div>
+    <div class="hint">勾上：每次发信会把<b>所有启用的发件账户</b>同时用一遍，耗时只等于最慢的那个，任一到达即可，消息按 ID 去重不会重复显示。不勾：按账户池顺序逐个试，第一个成功就停（旧的防盗号策略）。</div>
+    <div class="btns"><button class="sm" onclick="saveSettings(this)">保存设置</button></div>
+  </div>
+  <div class="card">
+    <h2>关键词短信（单独转发给 muse）</h2>
+    <div class="sw"><i>启用关键词分流</i><input type="checkbox" id="set-kw-on"></div>
+    <label>关键词（逗号 / 换行 / 分号分隔，命中任一即分流）</label>
+    <textarea id="set-kw-list" rows="3" placeholder="验证码,核验码,校验码,动态码,登录码"></textarea>
+    <label>关键词短信发到这个邮箱</label>
+    <input id="set-kw-target" placeholder="you@example.com">
+    <div class="hint">命中关键词的短信会以<b>明文</b>发到上面的邮箱（主题含时间+关键词，正文含来源号码/时间/关键词/正文），muse 打开邮件直接读，<b>无需任何解密</b>。没命中的短信照旧走原来的 ECIES 加密通道，两边互不干扰。</div>
+    <div class="warn">明文邮件任何人拿到都能读，别把敏感邮箱发给无关的人；这条通道只用于给可信的接收方（muse）看验证码类短信。</div>
+    <div class="btns">
+      <button class="sm" onclick="saveSettings(this)">保存设置</button>
+      <button class="ghost sm" onclick="kwTest(this)">发一条测试短信</button>
+    </div>
+    <div class="hint" id="kwTestOut" style="display:none"></div>
+  </div>
+  <div class="card">
+    <h2>外观</h2>
+    <label>主题</label>
+    <select id="set-theme" onchange="quickSave()">
+      <option value="auto">跟随系统</option>
+      <option value="light">浅色</option>
+      <option value="dark">深色 / 夜间模式</option>
+    </select>
+    <div class="hint">选「深色」后状态栏、导航栏和页面一起变暗，晚上看不刺眼。选「跟随系统」则随手机的深色模式自动切换。</div>
+    <label>打开 App 时默认显示</label>
+    <select id="set-default-tab" onchange="quickSave()"></select>
+    <div class="hint">例如选「收件箱」，以后点开图标就直接进收件箱，不用再翻菜单。从通知点进去时仍会跳到对应页面。</div>
+    <div class="btns"><button class="sm" onclick="saveSettings(this)">保存设置</button></div>
+  </div>
+  <div class="card">
+    <h2>权限与保活</h2>
+    <div class="btns"><button class="ghost sm" onclick="askPerms()">重新申请权限</button><button class="ghost sm" onclick="openBattery()">关闭电池优化</button></div>
+    <div class="hint">国内 ROM 建议再手动：自启动白名单、最近任务加锁、关掉省电策略。否则后台被杀会漏短信。</div>
+  </div>
+  <div class="card">
+    <h2>关于</h2>
+    <div class="hint">普通短信：两端共享口令 → PBKDF2-HMAC-SHA256（20000 次）派生 AES-256 密钥 → AES-256-GCM 加密，每条短信独立随机盐和 IV；两端口令一致即可互解，口令指纹可远程核对。<br>关键词短信：命中关键词后以<b>明文</b>单独发到指定邮箱（主题含时间+关键词，正文含来源号码/时间/关键词/正文），供不能解密的接收方（如 muse）直接阅读。<br>口令和授权码只存在本机 App 私有目录，不上传任何第三方服务。本 App 不联网访问除你配置的邮箱服务器/云端以外的地址。</div>
+  </div>
+</div>
+
+</main>
+<nav id="nav" class="bottomnav"></nav>
+<div id="toast"></div>
+<div id="askBox"><div class="askCard"><div class="askMsg" id="askMsg"></div><div class="btns"><button class="ghost sm" id="askNo">取消</button><button class="sm" id="askOk">确定</button></div></div></div>
+
+<script>
+var S = {}, INBOX = [], pending = {}, seq = 0, curTab = 'status', cloudLoaded = false;
+var TABS = [['inbox','收件箱'],['devices','设备'],['status','状态'],['send','发件邮箱'],['recv','收件邮箱'],['cloud','云端'],['keys','口令'],['lab','实验室'],['diag','自检'],['settings','设置']];
+/* 先用上次的主题上色，避免深色用户每次开 App 闪一下白屏 */
+(function(){try{if(localStorage.getItem('themeDark')==='1')document.documentElement.className='dark'}catch(e){}})();
+var PRESETS = {
+  qq:{n:'QQ 邮箱 / Foxmail',smtp:'smtp.qq.com',imap:'imap.qq.com',sp:465,ip:993},
+  netease163:{n:'163 邮箱',smtp:'smtp.163.com',imap:'imap.163.com',sp:465,ip:993},
+  netease126:{n:'126 邮箱',smtp:'smtp.126.com',imap:'imap.126.com',sp:465,ip:993},
+  gmail:{n:'Gmail（境内不可达）',smtp:'smtp.gmail.com',imap:'imap.gmail.com',sp:465,ip:993},
+  custom:{n:'自定义',smtp:'',imap:'',sp:465,ip:993}
+};
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function toast(m){var t=$('toast');t.textContent=m;t.className='show';setTimeout(function(){t.className=''},2300)}
+function hasApp(){return typeof window.App !== 'undefined' && window.App && typeof window.App.call === 'function'}
+
+/* 自定义确认框：Android WebView 默认不实现 JS confirm()，会静默返回 false，
+   导致「生成密钥」等按钮点了毫无反应。这里完全不依赖原生对话框。 */
+function ask(msg,okText){
+  return new Promise(function(resolve){
+    var box=$('askBox');
+    if(!box){resolve(window.confirm(msg));return}
+    $('askMsg').textContent=msg;
+    $('askOk').textContent=okText||'确定';
+    box.className='show';
+    function done(v){
+      box.className='';
+      $('askOk').onclick=null;$('askNo').onclick=null;
+      resolve(v);
+    }
+    $('askOk').onclick=function(){done(true)};
+    $('askNo').onclick=function(){done(false)};
+  });
+}
+/* 让脚本异常可见，避免以后再出现「点了没反应」却无从排查 */
+window.onerror=function(m,src,line,col,e){
+  try{toast('脚本异常: '+(e&&e.message?e.message:m)+' @'+line)}catch(_){}
+  return false;
+};
+window.addEventListener('unhandledrejection',function(ev){
+  try{var r=ev.reason;toast('操作异常: '+(r&&r.message?r.message:r))}catch(_){}
+});
+
+function call(method,args){
+  return new Promise(function(resolve,reject){
+    if(!hasApp()){reject(new Error('请在 App 内打开此页面'));return}
+    var id='c'+(++seq);
+    pending[id]={resolve:resolve,reject:reject};
+    try{window.App.call(method,JSON.stringify(args||{}),id)}catch(e){delete pending[id];reject(e)}
+    setTimeout(function(){if(pending[id]){delete pending[id];reject(new Error('操作超时，检查网络或邮箱配置'))}},45000);
+  });
+}
+window.__cb=function(id,r){var p=pending[id];if(!p)return;delete pending[id];if(r&&r.ok)p.resolve(r.data);else p.reject(new Error((r&&r.err)||'操作失败'))};
+
+function busy(btn,text,fn){
+  var old=btn.textContent;btn.disabled=true;btn.textContent=text;
+  Promise.resolve().then(fn).then(function(r){if(r)toast(typeof r==='string'?r:'完成');refresh()})
+       .catch(function(e){toast('✗ '+e.message)})
+       .then(function(){btn.disabled=false;btn.textContent=old});
+}
+
+function buildNav(){
+  var h='';for(var i=0;i<TABS.length;i++){var t=TABS[i];h+='<button class="tab'+(t[0]===curTab?' on':'')+'" onclick="gotoTab(\''+t[0]+'\')">'+t[1]+'</button>'}
+  var nav=$('nav');nav.innerHTML=h;
+  for(var j=0;j<TABS.length;j++)$('p-'+TABS[j][0]).className='page'+(TABS[j][0]===curTab?' on':'');
+  /* 底部栏是横向滑动的，切页时把当前项滚到中间，避免选中项在屏幕外 */
+  try{var on=nav.querySelector('.tab.on');if(on)nav.scrollLeft=on.offsetLeft-nav.clientWidth/2+on.offsetWidth/2}catch(e){}
+}
+function navTo(t){
+  if(!t||!$('p-'+t))t='status';
+  curTab=t;buildNav();window.scrollTo(0,0);
+  if(t==='inbox')loadInbox();
+  if(t==='devices'){renderDevices();loadPeers()}
+  if(t==='cloud')renderCloud();
+  if(t==='lab')renderPresets();
+  if(t==='settings')renderSettings();
+  if(t==='diag'||t==='status')refresh();
+}
+/* 从通知/快捷方式进来的指定页优先于「默认页」 */
+var initialNavDone=false, externalNav=false;
+function gotoTab(t){externalNav=true;navTo(t)}
+window.gotoTab=gotoTab;
+window.__back=function(){if(curTab!=='status')navTo('status')};
+function applyDefaultTab(){
+  if(initialNavDone)return;initialNavDone=true;
+  if(externalNav)return;
+  navTo(S.defaultTab||'status');
+}
+
+/* ---------- 主题：auto 跟随系统 / light / dark ---------- */
+var lastDark=null;
+function applyTheme(){
+  var t=S.theme||'auto';
+  var dark=(t==='dark')||(t==='auto'&&!!S.sysDark);
+  document.documentElement.className=dark?'dark':'';
+  try{localStorage.setItem('themeDark',dark?'1':'0');localStorage.setItem('themeMode',t)}catch(e){}
+  if(lastDark!==dark){
+    lastDark=dark;
+    /* 状态栏/导航栏要和页面一起变，否则深色页面会顶一条白边 */
+    if(hasApp())call('setTheme',{dark:dark}).catch(function(){});
+  }
+}
+
+function presetOpts(sel){var h='';for(var k in PRESETS)h+='<option value="'+k+'">'+PRESETS[k].n+'</option>';sel.innerHTML=h;sel.value='qq'}
+function applyPreset(p){
+  var sel=$(p+'-preset'),v=PRESETS[sel.value];if(!v)return;
+  var isImap=(p.charAt(0)==='q'&&p.charAt(1)==='r')||p==='ra';
+  $(p+'-host').value=isImap?v.imap:v.smtp;
+  $(p+'-port').value=isImap?v.ip:v.sp;
+}
+
+function renderStatus(){
+  $('s-inbox').textContent=S.inboxCount||0;
+  $('s-queue').textContent=S.queueCount||0;
+  if($('s-kwq'))$('s-kwq').textContent=S.kwQueueCount||0;
+  $('s-senders').textContent=(S.senders||[]).length;
+  $('s-receivers').textContent=(S.receivers||[]).length;
+  var kl=$('kwStatusLine');
+  if(kl)kl.innerHTML=S.kwOn
+    ? '关键词分流：<b>已开启</b> → 命中关键词的短信以<b>明文</b>发往 <b>'+esc(S.kwTarget||'')+'</b>，其余短信走原来的加密通道。'
+    : '关键词分流：<b>已关闭</b>（所有短信都走原来的加密通道）。';
+  $('roleBadge').innerHTML='<span class="badge'+(S.roleSender?'':' off')+'">转发</span><span class="badge'+(S.roleReceiver?'':' off')+'">接收</span>';
+  var p='';
+  p+=kv('短信读取权限',S.smsGranted);
+  p+=kv('通知权限',S.notifyGranted);
+  p+=kv('已忽略电池优化',S.batteryOk);
+  p+=kv('共享口令',S.relaySet?'已设置 · 指纹 '+esc(S.passFp):'未设置');
+  $('permBox').innerHTML=p;
+  var logs=S.logs||[];
+  $('logs').textContent=logs.length?logs.slice(-120).join('\n'):'暂无日志';
+}
+function kv(k,v){var good=(v===true),bad=(v===false);return '<div class="kv"><span>'+k+'</span><span>'+(good?'<span class="pill">正常</span>':bad?'<span class="pill bad">需处理</span>':esc(v))+'</span></div>'}
+
+function renderKeys(){
+  if(document.activeElement!==$('relayPass'))$('relayPass').value=S.relayPass||'';
+  $('passBox').innerHTML=S.relaySet
+    ? '<div class="ok">口令已保存 · 指纹 <span class="fp">'+esc(S.passFp||'')+'</span><br><span style="font-size:12px;color:var(--okTx)">把这串指纹发给另一端比对，两边完全一致就能互相解密。</span></div>'
+    : '<div class="warn">还没设置口令。两台手机填同一个口令才能收发密信。</div>';
+}
+function togglePass(){var i=$('relayPass');if(!i)return;i.type=i.type==='password'?'text':'password'}
+
+function acctRow(a,i,type){
+  var isSend=type==='senders';
+  var h='<div class="acct"><div class="t"><span>'+esc(a.label||a.email||('账户 '+(i+1)))+'</span><span>'+(a.disabled?'<span class="pill bad">停用</span>':'<span class="pill">启用</span>')+'</span></div>';
+  h+='<div class="d">'+esc(a.email)+' · '+esc(a.host)+':'+esc(a.port||(isSend?465:993))+'</div>';
+  h+='<div class="btns" style="margin-top:7px">';
+  h+='<button class="soft sm" onclick="testAcct(\''+type+'\','+i+',this)">测试</button>';
+  h+='<button class="ghost sm" onclick="toggleAcct(\''+type+'\','+i+')">'+(a.disabled?'启用':'停用')+'</button>';
+  h+='<button class="ghost sm" onclick="topAcct(\''+type+'\','+i+')">置顶</button>';
+  h+='<button class="danger sm" onclick="delAcct(\''+type+'\','+i+')">删除</button>';
+  h+='</div></div>';return h;
+}
+function renderAccts(){
+  var s=S.senders||[],r=S.receivers||[],i;
+  $('senderList').innerHTML=s.length?(function(){var h='';for(i=0;i<s.length;i++)h+=acctRow(s[i],i,'senders');return h})():'<div class="empty">还没有发件账户</div>';
+  $('receiverList').innerHTML=r.length?(function(){var h='';for(i=0;i<r.length;i++)h+=acctRow(r[i],i,'receivers');return h})():'<div class="empty">还没有收件账户</div>';
+}
+
+function setVal(id,v){var el=$(id);if(el&&document.activeElement!==el)el.value=v}
+function renderSettings(){
+  $('set-sender').checked=!!S.roleSender;
+  $('set-receiver').checked=!!S.roleReceiver;
+  setVal('set-targets',S.targets||'');
+  setVal('set-tag',S.subjectTag||'SF1-');
+  setVal('set-poll',S.pollSec||60);
+  $('set-seen').checked=!!S.markSeen;
+  $('set-notify').checked=!!S.notifyOn;
+  $('set-fanout').checked=S.mailFanout!==false;
+  $('set-kw-on').checked=S.kwOn!==false;
+  setVal('set-kw-list',S.kwList||'验证码,核验码,校验码,动态码,登录码,注册码,短信码,验证,密码,code');
+  setVal('set-kw-target',S.kwTarget||'you@example.com');
+  setVal('set-devname',S.deviceName||'');
+  setVal('set-amapkey',S.amapKey||'');
+  var dnEff=$('devnameEff');if(dnEff)dnEff.innerHTML='当前生效：<b>'+esc(S.deviceNameEff||'-')+'</b>';
+  var sel=$('set-theme');if(sel)sel.value=S.theme||'auto';
+  var dt=$('set-default-tab');
+  if(dt&&!dt.options.length){
+    var h='';for(var i=0;i<TABS.length;i++)h+='<option value="'+TABS[i][0]+'">'+TABS[i][1]+'</option>';
+    dt.innerHTML=h;
+  }
+  if(dt)dt.value=S.defaultTab||'status';
+  setVal('targets',S.targets||'');
+}
+
+function renderCloud(){
+  if(!cloudLoaded){
+    $('cl-enabled').checked=!!S.cloudEnabled;
+    $('cl-backup').checked=!!S.cloudBackupMail;
+    $('cl-url').value=S.cloudUrl||'';
+    $('cl-token').value=S.cloudToken||'';
+    $('cl-poll').value=S.cloudPollSec||5;
+    cloudLoaded=true;
+  }
+  var h='';
+  h+=kv('云端通道',S.cloudReady);
+  h+=kv('轮询间隔',(S.cloudPollSec||5)+' 秒');
+  h+=kv('本机游标',S.cloudCursor||0);
+  h+=kv('邮件备份',S.cloudBackupMail?'开启':'关闭');
+  $('cl-state').innerHTML=h;
+}
+function cloudSave(btn){busy(btn,'保存中…',function(){
+  return call('saveCloud',{enabled:$('cl-enabled').checked,backupMail:$('cl-backup').checked,
+    url:$('cl-url').value,token:$('cl-token').value,pollSec:parseInt($('cl-poll').value,10)||5});
+})}
+/* ---------- 设备在线 / 共享定位 ---------- */
+function renderDevices(){
+  var on=!!S.presenceOn, loc=!!S.presenceLoc;
+  var el=$('dv-on');if(el)el.checked=on;
+  var el2=$('dv-loc');if(el2)el2.checked=loc;
+  var box=$('myDevice');
+  if(box)box.innerHTML='<div class="ok">本机名称 <b>'+esc(S.deviceNameEff||'-')+'</b> · 设备ID <span class="fp">'+esc(S.myDevId||'-')+'</span><br><span style="font-size:12px">定位权限：'+(S.locGranted?'已授予':'未授予（点下方「重新申请权限」）')+'</span></div>';
+}
+function presenceSave(el){
+  call('presenceSave',{on:$('dv-on').checked,loc:$('dv-loc').checked}).then(function(m){toast(m);refresh()}).catch(function(e){toast(e.message);if(el)el.checked=!el.checked});
+}
+function presenceHeartbeat(btn){busy(btn,'签到中…',function(){return call('presenceHeartbeat')})}
+function presenceLoc(btn){busy(btn,'读取中…',function(){return call('presenceLoc')})}
+function placeLine(p, name){
+  var label=name?('<b>'+esc(name)+'</b>'):(Number(p.lat).toFixed(5)+', '+Number(p.lng).toFixed(5));
+  return '位置 '+label+
+    ' <span class="fp" style="opacity:.6">· 精度约 '+Math.round(p.acc||0)+'米 · '+fmtTime(p.locTs||p.ts)+'</span>'+
+    ' <a href="https://uri.amap.com/marker?position='+p.lng+','+p.lat+'" target="_blank" rel="noopener">地图</a>';
+}
+function loadPeers(){
+  call('presencePeers').then(function(d){
+    var list=d.peers||[];var now=d.serverTime||Date.now();
+    $('dvCount').textContent='共 '+list.length+' 台';
+    if(!list.length){$('peerList').innerHTML='<div class="empty">还没有设备签到。先在本机点「立即签到」。</div>';return}
+    list.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+    var geoJobs=[];
+    var h='';
+    for(var i=0;i<list.length;i++){
+      var p=list[i];var age=now-(p.ts||0);var online=age<180000;
+      var mine=(p.dev===S.myDevId)?' <span class="pill">本机</span>':'';
+      h+='<div class="msg"><div class="f">'+esc(p.name||p.dev||'未命名')+
+         '<span class="pill '+(online?'':'bad')+'" style="margin-left:6px">'+(online?'在线':'离线')+'</span>'+mine+'</div>';
+      h+='<div class="m">最后签到 '+fmtTime(p.ts)+(online?'（'+Math.round(age/1000)+' 秒前）':'（'+Math.round(age/60000)+' 分钟前）')+'</div>';
+      if(p.hasLoc&&p.lat!=null&&p.lng!=null){
+        h+='<div class="m" id="geo-'+i+'">位置 <span style="opacity:.6">地名查询中…</span></div>';
+        geoJobs.push({i:i,p:p});
+      } else {
+        h+='<div class="m">位置：未共享</div>';
+      }
+      h+='</div>';
+    }
+    $('peerList').innerHTML=h;
+    for(var g=0;g<geoJobs.length;g++){
+      (function(job){
+        call('geoName',{lat:job.p.lat,lng:job.p.lng}).then(function(name){
+          var el=document.getElementById('geo-'+job.i);
+          if(el) el.innerHTML=placeLine(job.p, name||'');
+        }).catch(function(e){
+          var el=document.getElementById('geo-'+job.i);
+          if(el) el.innerHTML=placeLine(job.p,'');
+        });
+      })(geoJobs[g]);
+    }
+  }).catch(function(e){$('peerList').innerHTML='<div class="warn">'+esc(e.message)+'</div>'});
+}
+function cloudTest(btn){busy(btn,'测试中…',function(){return call('cloudTest')})}
+function cloudReset(btn){busy(btn,'处理中…',function(){return call('cloudResetCursor')})}
+function cloudRetryDead(btn){busy(btn,'重试中…',function(){return call('cloudRetryDead')})}
+function cloudPurge(btn){ask('清空云端留存的密文？本机已解密记录不受影响。','清空').then(function(ok){if(!ok)return;busy(btn,'清理中…',function(){return call('cloudPurge')})})}
+
+function fmtTime(t){try{var d=new Date(Number(t));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}catch(e){return t}}
+function loadInbox(){
+  if(!hasApp())return Promise.resolve();
+  return call('inbox').then(function(list){
+    $('inboxCount').textContent='共 '+(list.length||0)+' 条';
+    if(!list.length){$('inboxList').innerHTML='<div class="empty">还没有收到短信。配好账户后点「立即收件」。</div>';return}
+    INBOX=[];for(var i=list.length-1;i>=0;i--)INBOX.push(list[i]||{});
+    var h='';
+    for(var k=0;k<INBOX.length;k++){
+      var m=INBOX[k];
+      var by=m.devName?'<span class="pill" style="margin-left:6px;font-weight:400">'+esc(m.devName)+' 转发</span>':'';
+      h+='<div class="msg"><div class="f">'+esc(m.from||'未知号码')+by+'</div>';
+      h+='<div class="b">'+esc(m.body||'')+'</div>';
+      h+='<div class="m">'+fmtTime(m.at||m.recvAt)+' · 经 '+esc(m.acct||'-')+'</div>';
+      h+='<div class="btns" style="margin-top:6px"><button class="ghost sm" onclick="copyInbox('+k+')">复制内容</button><button class="ghost sm" onclick="copyInboxEnv('+k+')">复制密文</button></div></div>';
+    }
+    $('inboxList').innerHTML=h;
+  }).catch(function(e){toast('读取收件箱失败: '+e.message)});
+}
+function copyInbox(k){call('copy',{text:(INBOX[k]||{}).body||''}).then(function(){toast('内容已复制')}).catch(function(e){toast(e.message)})}
+function sf1Of(env){
+  var b=btoa(unescape(encodeURIComponent(env))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  var out='Sync record\r\n\r\nSF1:\r\n';
+  for(var i=0;i<b.length;i+=76)out+=b.slice(i,i+76)+'\r\n';
+  return out+':END\r\n';
+}
+function copyInboxEnv(k){
+  var m=INBOX[k]||{},env=m.env||'';
+  if(!env){toast('这条是旧版本收的，没存原文；新收到的都能复制');return}
+  call('copy',{text:sf1Of(env)}).then(function(){toast('密文(SF1)已复制，可粘到「本地解密」或别的设备')}).catch(function(e){toast(e.message)})
+}
+
+function refresh(){
+  if(!hasApp())return;
+  call('state').then(function(d){
+    S=d;
+    try{localStorage.setItem('defaultTab',d.defaultTab||'status')}catch(e){}
+    var vb=document.querySelector('.ver');if(vb&&d.version)vb.textContent='v'+d.version;
+    applyTheme();
+    renderStatus();renderKeys();renderCloud();renderAccts();renderPresets();renderDevices();
+    /* 停在设置页时不回刷输入框，否则用户刚改的勾选会被 10 秒轮询改回去 */
+    if(curTab!=='settings')renderSettings();
+    if(curTab==='inbox')loadInbox();
+    if(curTab==='diag')renderDiag();
+    applyDefaultTab();
+  }).catch(function(e){toast('状态刷新失败: '+e.message)});
+}
+window.__refresh=refresh;
+window.onPermResult=function(){refresh()};
+
+function doPoll(){call('pollNow').then(function(m){toast(m);setTimeout(loadInbox,2500)}).catch(function(e){toast(e.message)})}
+
+/* ---------- 收件箱下拉刷新 ---------- */
+var pullStart=0,pullDist=0,pulling=false,pullBusy=false;
+function setPull(d,anim,say){
+  var el=$('pullTip');if(!el)return;
+  el.style.transition=anim?'height .2s ease':'none';
+  el.style.height=d+'px';
+  var s=el.querySelector('span');
+  if(s&&say)s.textContent=say;
+}
+window.addEventListener('touchstart',function(e){
+  if(curTab!=='inbox'||pullBusy)return;
+  if((window.scrollY||document.documentElement.scrollTop||0)>0)return;
+  pullStart=e.touches[0].clientY;pullDist=0;pulling=true;
+},{passive:true});
+window.addEventListener('touchmove',function(e){
+  if(!pulling)return;
+  var d=e.touches[0].clientY-pullStart;
+  if(d<=0){if(pullDist){pullDist=0;setPull(0,true,'下拉刷新')}return}
+  pullDist=Math.min(80,d*0.55);
+  setPull(pullDist,false,pullDist>=44?'松手刷新':'下拉刷新');
+},{passive:true});
+window.addEventListener('touchend',function(){
+  if(!pulling)return;pulling=false;
+  if(pullDist>=44)pullRefresh();else setPull(0,true,'下拉刷新');
+},{passive:true});
+
+/* 下拉后先触发一次收件，再等 1.8 秒读库（轮询是异步的，立刻读还是旧数据） */
+function pullRefresh(){
+  if(pullBusy)return;
+  pullBusy=true;
+  setPull(46,true,'正在刷新…');
+  call('pollNow').catch(function(){}).then(function(){
+    return new Promise(function(r){setTimeout(r,1800)});
+  }).then(function(){
+    return loadInbox();
+  }).then(function(){
+    return call('state');
+  }).then(function(d){
+    S=d;applyTheme();renderStatus();renderSettings();
+    setPull(34,true,'已刷新');
+  }).catch(function(e){
+    toast('刷新失败: '+e.message);
+    setPull(0,true,'下拉刷新');
+  }).then(function(){
+    setTimeout(function(){setPull(0,true,'下拉刷新');pullBusy=false},520);
+  });
+}
+function doFlush(){call('flushNow').then(function(m){toast(m)}).catch(function(e){toast(e.message)})}
+function copyEl(id){call('copy',{text:$(id).value||''}).then(function(){toast('已复制')}).catch(function(e){toast(e.message)})}
+function copyLogs(){call('copy',{text:$('logs').textContent||''}).then(function(){toast('已复制日志')}).catch(function(e){toast(e.message)})}
+
+/* ---------- 一键自检：把「配了却收不到」的常见漏配直接摆出来 ---------- */
+function maskMail(s){
+  s=String(s||'').trim();if(!s)return '（未填）';
+  var i=s.indexOf('@');
+  if(i<0)return s.length>4?(s.slice(0,2)+'***'):'***';
+  var name=s.slice(0,i),dom=s.slice(i);
+  return (name.length>2?name.slice(0,2):name.slice(0,1))+'***'+dom;
+}
+function maskTargets(s){
+  s=String(s||'').trim();if(!s)return '（未填）';
+  return s.split(/[,;]/).map(function(x){return maskMail(x)}).join(', ');
+}
+function maskAddr(u){
+  u=String(u||'').trim();if(!u)return '（未填）';
+  var m=u.match(/^(https?:\/\/[^\/]+)(\/.*)?$/);
+  return m?(m[1]+(m[2]?'/…'+m[2].slice(-6):'')):(u.slice(0,20)+'…');
+}
+function dline(k,v){return '<div class="kv"><span>'+esc(k)+'</span><span>'+esc(v)+'</span></div>'}
+function tabName(id){for(var i=0;i<TABS.length;i++)if(TABS[i][0]===id)return TABS[i][1];return id||'状态'}
+function diagIssues(){
+  var a=[],snd=S.senders||[],rcv=S.receivers||[];
+  var live=function(x){var n=0;for(var i=0;i<x.length;i++)if(x[i]&&!x[i].disabled)n++;return n};
+  if(!S.relaySet)a.push('还没设置共享口令 → 既发不出也解不开，去「口令」页设置（两端要一样）');
+  if(!S.roleReceiver)a.push('「设置 → 接收端」未开启 → 本机不会去拉任何消息');
+  if(!S.roleSender)a.push('「设置 → 转发端」未开启');
+  if(!S.cloudEnabled)a.push('「云端 → 启用云端通道」未开启 → 本机不会去拉云端');
+  else if(!S.cloudUrl||!S.cloudToken)a.push('云端地址或令牌没填全');
+  if(S.cloudEnabled&&!S.cloudBackupMail)a.push('「同时发一封邮件做备份」未开启 → 云端成功时一封邮件都不发');
+  if((S.cloudDeadCount||0)>0)a.push('有 '+(S.cloudDeadCount||0)+' 条云端密文解不开，已存进坏密文存档 → 先核对两端口令指纹，再在云端页点「重试存档密文」');
+  if((S.cloudBadStreak||0)>=3)a.push('云端同一批密文已连续失败 '+(S.cloudBadStreak||0)+' 次（约 '+(S.cloudBadStreak||0)*5+' 秒）→ 多半是两端口令不一致；连满 6 次会自动跳过并存档');
+  if(!S.targets)a.push('「设置 → 收件地址」为空 → 邮件发不出去（和收件邮箱池不是一回事）');
+  if(!snd.length)a.push('发件邮箱池为空');else if(!live(snd))a.push('发件邮箱池里没有启用的账户');
+  if(!rcv.length)a.push('收件邮箱池为空（只用云端可以，但邮件备份收不到）');
+  if(!S.smsGranted)a.push('短信权限未授予 → 只能手动发测试，收不到真实短信');
+  if(!S.batteryOk)a.push('未关闭电池优化 → 后台可能被系统杀掉');
+  return a;
+}
+function renderDiag(){
+  var issues=diagIssues(),snd=S.senders||[],rcv=S.receivers||[];
+  var live=function(x){var n=0;for(var i=0;i<x.length;i++)if(x[i]&&!x[i].disabled)n++;return n};
+  $('diagIssues').innerHTML=issues.length
+    ? '<div class="err"><b>发现 '+issues.length+' 个待处理项：</b><br>'+issues.map(function(x,i){return esc((i+1)+'. '+x)}).join('<br>')+'</div>'
+    : '<div class="ok"><b>配置检查通过</b>，未发现常见漏配。若仍收不到，请看下面运行日志。</div>';
+  var h='';
+  h+=dline('App 版本',S.version||'?');
+  h+=dline('角色 转发端 / 接收端',(S.roleSender?'开':'关')+' / '+(S.roleReceiver?'开':'关'));
+  h+=dline('短信 / 通知 / 电池优化',(S.smsGranted?'已授权':'未授权')+' / '+(S.notifyGranted?'已授权':'未授权')+' / '+(S.batteryOk?'已豁免':'未豁免'));
+  h+=dline('云端启用 / 可用',(S.cloudEnabled?'开':'关')+' / '+(S.cloudReady?'是':'否'));
+  h+=dline('云端地址',maskAddr(S.cloudUrl));
+  h+=dline('云端令牌',S.cloudToken?('已填 '+String(S.cloudToken).length+' 位'):'（未填）');
+  h+=dline('邮件备份开关',S.cloudBackupMail?'开（云端成功也会发邮件）':'关（云端成功时一封都不发）');
+  h+=dline('云端轮询 / 游标',(S.cloudPollSec||5)+' 秒 / '+(S.cloudCursor||0));
+  h+=dline('坏密文存档',(S.cloudDeadCount||0)+' 条'+((S.cloudBadStreak||0)>0?('（连续失败 '+(S.cloudBadStreak||0)+' 次）'):''));
+  h+=dline('收件地址 targets',maskTargets(S.targets));
+  h+=dline('发件邮箱池',snd.length+' 个，启用 '+live(snd)+' 个');
+  h+=dline('发信方式',S.mailFanout!==false?('全部启用账户并发群发（'+live(snd)+' 个同时发）'):'按顺序故障切换');
+  h+=dline('主题 / 默认页',(S.theme==='dark'?'深色':S.theme==='light'?'浅色':'跟随系统')+' / '+tabName(S.defaultTab));
+  h+=dline('收件邮箱池',rcv.length+' 个，启用 '+live(rcv)+' 个');
+  h+=dline('共享口令',S.relaySet?'已设置（'+String(S.relayPass||'').length+' 位）':'（未设置）');
+  h+=dline('口令指纹',S.passFp||'（未设置）');
+  h+=dline('收件箱 / 待发队列',(S.inboxCount||0)+' 条 / '+(S.queueCount||0)+' 条');
+  h+='<div class="warn" style="margin-top:10px"><b>核对口令：</b>两台手机的「口令指纹」必须完全一致。不一致时接收端会拉到密文但<b>全部解密失败</b>，表现为一直收不到内容、云端游标也不推进。指纹一致但还解不开，就看日志里的具体报错。</div>';
+  $('diagState').innerHTML=h;
+  var lg=S.logs||[];$('diagLogs').textContent=lg.length?lg.slice(-40).join('\n'):'暂无日志';
+}
+function copyDiag(){
+  var rows=[],ns=$('diagState').querySelectorAll('.kv');
+  for(var i=0;i<ns.length;i++){
+    var sp=ns[i].querySelectorAll('span');
+    rows.push(sp[0].textContent+': '+(sp[sp.length-1].textContent||''));
+  }
+  var t=['密信中转 自检报告 v'+(S.version||'?'),'时间: '+new Date().toLocaleString(),'',
+         '【待处理项】',$('diagIssues').textContent.trim()||'（无）','',
+         '【配置状态】',rows.join('\n'),'','【最近日志】',
+         ($('diagLogs').textContent||'（无）')].join('\n');
+  call('copy',{text:t}).then(function(){toast('诊断已复制')}).catch(function(e){toast(e.message)});
+}
+function mailProbe(btn){
+  var t=$('lab-send').value.trim()||'邮件通道自检',out=$('lab-mail-out');
+  out.innerHTML='<div class="hint">正在通过 SMTP 真实发信（不走云端）…</div>';
+  var old=btn.textContent;btn.disabled=true;btn.textContent='发信中…';
+  call('mailProbe',{text:t}).then(function(r){
+    out.innerHTML='<div class="ok">'+esc(r)+'</div>';
+  }).catch(function(e){
+    out.innerHTML='<div class="err"><b>邮件没发出去：</b><br>'+esc(e.message)+'</div>';
+  }).then(function(){btn.disabled=false;btn.textContent=old;refresh()});
+}
+function askPerms(){call('requestPerms').then(function(m){toast(m)}).catch(function(e){toast(e.message)})}
+function openBattery(){call('battery').then(function(m){toast(m)}).catch(function(e){toast(e.message)})}
+
+function savePass(btn){
+  var p=(($('relayPass')&&$('relayPass').value)||'').trim();
+  if(p.length<6){toast('口令至少 6 位');return}
+  var go=function(){busy(btn,'保存中…',function(){return call('savePass',{pass:p}).then(function(r){
+    return '口令已保存 · 指纹 '+(r.fp||'')+' · 请确认另一端填的是同一个';
+  })})};
+  if(S.relaySet&&S.relayPass!==p){
+    ask('改口令后，用旧口令加密的密文就解不开了。确认两端一起改？','确认修改').then(function(ok){if(ok)go()});
+  }else go();
+}
+function pwdTest(btn){
+  if(!S.relaySet){toast('请先保存口令');return}
+  var t=(($('passTestText')&&$('passTestText').value)||'').trim()||'口令自检 123456';
+  busy(btn,'自检中…',function(){return call('pwdTest',{text:t}).then(function(r){
+    var box=$('passTestOut');
+    if(box){
+      box.innerHTML='<div class="ok">本机加解密正常 · 指纹 <b>'+esc(r.fp||'')+'</b><br>解出的明文：'+esc(r.plain||'')+'<br>SF1 密文已生成，发给另一端粘进「本地解密」即可验证。</div>'
+        +'<textarea class="mono" id="passTestEnv" style="min-height:72px">'+esc(r.sf1||'')+'</textarea>'
+        +'<div class="btns"><button class="ghost sm" id="passCopy">复制 SF1 密文</button></div>';
+      $('passCopy').onclick=function(){call('copy',{text:r.sf1||''}).then(function(){toast('已复制')}).catch(function(e){toast(e.message)})};
+    }
+    return '自检通过 · 指纹 '+(r.fp||'');
+  })});
+}
+function saveTargets(btn){busy(btn,'保存中…',function(){return call('saveSettings',{targets:$('targets').value})})}
+function settingsPayload(){
+  return {roleSender:$('set-sender').checked,roleReceiver:$('set-receiver').checked,
+    targets:$('set-targets').value,subjectTag:$('set-tag').value||'SF1-',
+    pollSec:parseInt($('set-poll').value,10)||60,
+    markSeen:$('set-seen').checked,notifyOn:$('set-notify').checked,
+    mailFanout:$('set-fanout').checked,
+    deviceName:($('set-devname')?$('set-devname').value:''),
+    amapKey:($('set-amapkey')?$('set-amapkey').value.trim():''),
+    kwOn:$('set-kw-on').checked,
+    kwList:($('set-kw-list')?$('set-kw-list').value:''),
+    kwTarget:($('set-kw-target')?$('set-kw-target').value.trim():''),
+    theme:$('set-theme').value,defaultTab:$('set-default-tab').value};
+}
+function saveSettings(btn){
+  busy(btn,'保存中…',function(){
+    var p=settingsPayload();
+    return call('saveSettings',p).then(function(m){
+      S.theme=p.theme;S.defaultTab=p.defaultTab;S.mailFanout=p.mailFanout;applyTheme();
+      return m;
+    });
+  });
+}
+/* 关键词短信通道自检：先保存当前设置，再发一条明文测试短信到专用邮箱 */
+function kwTest(btn){
+  var p=settingsPayload();
+  if(!p.kwList.trim()){toast('请先填关键词');return}
+  if(!p.kwTarget){toast('请先填关键词短信目标邮箱');return}
+  var old=btn.textContent;btn.disabled=true;btn.textContent='发送中…';
+  call('saveSettings',p).then(function(){return call('kwTest',{})}).then(function(r){
+    var box=$('kwTestOut');
+    var plain=(r&&r.plain)||'';
+    var to=(r&&r.to)||p.kwTarget;
+    if(box){
+      box.style.display='';
+      box.innerHTML='测试短信（明文）已发往 <b>'+esc(to)+'</b>，到邮箱里直接读正文即可。<br>'
+        +'<pre style="white-space:pre-wrap;word-break:break-all">'+esc(plain)+'</pre>';
+    }
+    toast('测试短信已发出');
+  }).catch(function(e){toast('✗ '+e.message)})
+    .then(function(){btn.disabled=false;btn.textContent=old;refresh()});
+}
+/* 主题、默认页这种一眼要看到效果的，改完立刻落盘并上色，不必再点保存 */
+function quickSave(){
+  var p=settingsPayload();
+  S.theme=p.theme;S.defaultTab=p.defaultTab;S.mailFanout=p.mailFanout;
+  S.roleSender=p.roleSender;S.roleReceiver=p.roleReceiver;
+  applyTheme();
+  call('saveSettings',p).then(function(){toast('已保存')}).catch(function(e){toast(e.message)});
+}
+
+function quickAcct(p,isImap){
+  return {email:$(p+'-email').value.trim(),auth:$(p+'-auth').value.trim(),
+          host:$(p+'-host').value.trim(),port:parseInt($(p+'-port').value,10)||(isImap?993:465)};
+}
+function quickTest(kind,btn){busy(btn,'测试中…',function(){
+  var p=kind==='smtp'?'qs':'qr',a=quickAcct(p,kind==='imap');
+  if(!a.email||!a.auth||!a.host)throw new Error('邮箱、授权码、服务器都要填');
+  return call(kind==='smtp'?'testSmtp':'testImap',{account:a});
+})}
+function quickSave(type,btn){
+  var p=(type==='senders'?'qs':'qr'),a=quickAcct(p,type==='receivers');
+  if(!a.email||!a.auth||!a.host){toast('先填完整再保存');return}
+  a.label=a.email;
+  var list=(type==='senders'?(S.senders||[]):(S.receivers||[])).slice();
+  list.unshift(a);
+  busy(btn,'保存中…',function(){return call(type==='senders'?'saveSenders':'saveReceivers',{list:list}).then(function(){return '已保存并置为第一个账户'})});
+}
+function addAcct(type,btn){
+  var p=type==='senders'?'sa':'ra',isImap=type==='receivers';
+  var a={label:$(p+'-label').value.trim(),email:$(p+'-email').value.trim(),auth:$(p+'-auth').value.trim(),
+         host:$(p+'-host').value.trim(),port:parseInt($(p+'-port').value,10)||(isImap?993:465)};
+  if(!a.email||!a.auth||!a.host){toast('邮箱、授权码、服务器必填');return}
+  if(!a.label)a.label=a.email;
+  var list=(type==='senders'?(S.senders||[]):(S.receivers||[])).slice();list.push(a);
+  busy(btn,'保存中…',function(){return call(type==='senders'?'saveSenders':'saveReceivers',{list:list}).then(function(){
+    $(p+'-label').value='';$(p+'-email').value='';$(p+'-auth').value='';return '账户已添加';
+  })});
+}
+function saveList(type,list){return call(type==='senders'?'saveSenders':'saveReceivers',{list:list})}
+function testAcct(type,i,btn){busy(btn,'测试中…',function(){
+  var a=(type==='senders'?(S.senders||[]):(S.receivers||[]))[i];
+  return call(type==='senders'?'testSmtp':'testImap',{account:a});
+})}
+function toggleAcct(type,i){var list=(type==='senders'?(S.senders||[]):(S.receivers||[])).slice();list[i].disabled=!list[i].disabled;saveList(type,list).then(function(){refresh();toast('已更新')}).catch(function(e){toast(e.message)})}
+function topAcct(type,i){var list=(type==='senders'?(S.senders||[]):(S.receivers||[])).slice();var x=list.splice(i,1)[0];list.unshift(x);saveList(type,list).then(function(){refresh();toast('已置顶，优先使用')}).catch(function(e){toast(e.message)})}
+function delAcct(type,i){ask('删除这个账户？','删除').then(function(ok){if(!ok)return;var list=(type==='senders'?(S.senders||[]):(S.receivers||[])).slice();list.splice(i,1);saveList(type,list).then(function(){refresh();toast('已删除')}).catch(function(e){toast(e.message)})})}
+
+function clearInbox(){ask('清空本机已解密的短信记录？','清空').then(function(ok){if(!ok)return;call('clearInbox').then(function(){loadInbox();refresh();toast('已清空')}).catch(function(e){toast(e.message)})})}
+function sendTest(btn){var t=$('lab-send').value.trim();if(!t){toast('先输入测试内容');return}busy(btn,'发送中…',function(){return call('sendTest',{text:t})})}
+/* ---------- 手动加密（本机共享口令） ---------- */
+function renderPresets(){var box=$('presetList');if(box)box.innerHTML=''}
+function manualEncrypt(btn){
+  var t=$('mp-plain').value;
+  if(!t){toast('先输入明文');return}
+  if(!S.relaySet){toast('请先到「口令」页设置共享口令');return}
+  busy(btn,'加密中…',function(){
+    return call('manualEncrypt',{text:t}).then(function(r){
+      $('mp-env').value=r.env||'';
+      $('mp-sf1').value=r.sf1||'';
+      $('mp-fp').innerHTML='已用口令指纹 <b>'+esc(r.fp||'')+'</b> 加密 · 只有填了同一个口令的设备能解开';
+      return '密文已生成';
+    });
+  });
+}
+function localDecrypt(btn){
+  var v=$('lab-dec').value.trim();
+  if(v.indexOf('SF1:')>=0){var flat=v.replace(/\s/g,'');var i=flat.indexOf('SF1:');var j=flat.indexOf(':END',i+4);if(j>0){var b=flat.substring(i+4,j).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';try{v=atob(b)}catch(e){}}}
+  busy(btn,'解密中…',function(){return call('localDecrypt',{env:v}).then(function(p){$('lab-out').innerHTML='<div class="ok">'+esc(p)+'</div>';return '解密成功'})});
+}
+function renderSmsList(list){
+  if(!list.length){$('sms-list').innerHTML='<div class="empty">没读到短信，或权限未授予</div>';return}
+  var h='';for(var i=0;i<list.length;i++){var m=list[i]||{};h+='<div class="msg"><div class="f">'+esc(m.from||'未知号码')+'</div><div class="b">'+esc(m.body||'')+'</div><div class="m">'+fmtTime(m.at)+'</div></div>'}
+  $('sms-list').innerHTML=h;
+}
+function readSms(btn){busy(btn,'读取中…',function(){return call('readSms',{limit:parseInt($('sms-limit').value,10)||5}).then(function(list){renderSmsList(list);return '读到 '+list.length+' 条'})})}
+function replaySms(btn){busy(btn,'处理中…',function(){return call('replaySms',{limit:parseInt($('sms-limit').value,10)||5})})}
+function exportCfg(btn){busy(btn,'导出中…',function(){return call('exportCfg').then(function(t){
+  $('cfgText').value=t;
+  return call('copy',{text:t}).then(function(){return '已导出并复制到剪贴板 · 含授权码/令牌，注意保密'}).catch(function(){return '已导出到下方文本框（复制失败，请手动长按复制）'});
+})})}
+function copyCfg(btn){var t=$('cfgText').value;if(!t){toast('先点一键导出');return}busy(btn,'复制中…',function(){return call('copy',{text:t}).then(function(){return '已复制'})})}
+function importCfg(btn){var t=$('cfgText').value.trim();if(!t){toast('先粘贴配置内容');return}busy(btn,'导入中…',function(){return call('importCfg',{text:t}).then(function(m){refresh();return m+'。请重启 App 生效'})})}
+
+function init(){
+  buildNav();
+  ['qs','qr','sa','ra'].forEach(function(p){presetOpts($(p+'-preset'));applyPreset(p)});
+  /* 用上次记住的默认页先跳一次，避免「设了默认收件箱却先闪一下状态页」 */
+  try{
+    var dt=localStorage.getItem('defaultTab');
+    if(dt&&$('p-'+dt)){initialNavDone=true;navTo(dt)}
+  }catch(e){}
+  if(!hasApp()){
+    document.body.insertAdjacentHTML('afterbegin','<div class="err" style="margin:12px">当前是网页预览，配置与收发需要安装 App 后在 App 内打开。此页仅用于查看界面。</div>');
+    return;
+  }
+  refresh();loadInbox();
+  setInterval(function(){if(curTab==='status'||curTab==='inbox')refresh()},10000);
+}
+init();
+</script>
+</body>
+</html>
