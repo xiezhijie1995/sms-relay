@@ -21,8 +21,11 @@ sms-relay.apk
 *.apk
 *.idsig
 build/
-dist/
 output/
+
+# dist/ 只放已脱敏的发布件，可直接下载
+dist/*
+!dist/sms-relay-*.apk
 
 # ---- 依赖与缓存 ----
 node_modules/
