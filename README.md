@@ -1,7 +1,7 @@
 # 密信中转 · SMS Relay
 
 > **直接下载 APK：[sms-relay-1.9.0.apk](https://github.com/xiezhijie1995/sms-relay/raw/main/dist/sms-relay-1.9.0.apk)** （97 KB，Android 6.0 / API 23 及以上）
-> SHA-256：`b9dae0cdb0b31484b59e51989e71baca431410eee4927cd8849d98aa5eaaa669`
+> SHA-256：`ba8c2ea7c4b3c43f98d7f72591fbdd00866afd546c6b9e9285cc4166d2c4b6cf`
 > 包内不含任何服务器地址、邮箱或口令，首次启动后在 App 里填你自己的配置即可。
 
 把一台**备用 Android 手机**收到的短信，加密转发到你**主力手机**上。
